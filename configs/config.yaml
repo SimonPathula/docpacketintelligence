@@ -1,0 +1,52 @@
+# ============================================================
+# DocPacket Intelligence — Pipeline Configuration
+# ============================================================
+
+stage1:
+  # Hugging Face model repo for the fine-tuned XLM-R boundary classifier.
+  # Downloaded automatically on first run and cached in ~/.cache/huggingface/
+  model_id: "SimonPathula/docpacket-boundary-classifier"
+
+  # Tokenizer max sequence length (must match training: 128)
+  max_length: 128
+
+  # Batch size for boundary inference (reduce if OOM)
+  batch_size: 4
+
+  # "cuda", "cpu", or "auto" (auto selects GPU if available)
+  device: "auto"
+
+stage2:
+  # Maximum characters per chunk (800 chars ≈ ~150 tokens)
+  max_chars: 800
+
+  # Overlap between consecutive chunks in characters
+  overlap_chars: 150
+
+  # Minimum characters to keep a chunk
+  min_chars: 120
+
+stage3:
+  # Hugging Face Dataset repo for prebuilt retrieval indexes.
+  # Downloaded automatically when local indexes/ directory is absent.
+  index_repo: "SimonPathula/docpacket-retrieval-indexes"
+
+  # Sentence embedding model for dense retrieval
+  embedding_model: "intfloat/multilingual-e5-small"
+
+  # Cross-encoder reranker (set to null to disable reranking)
+  reranker_model: "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"
+
+  # Number of final results to return
+  top_k: 10
+
+  # Candidate pool size before reranking
+  candidate_k: 200
+
+  # Device for embedding model ("cuda", "cpu", or "auto")
+  device: "auto"
+
+pipeline:
+  # "benchmark" — query against prebuilt corpus indexes (evaluation mode)
+  # "inference" — build a fresh index from the supplied page rows
+  default_mode: "benchmark"

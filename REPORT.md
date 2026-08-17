@@ -1119,4 +1119,118 @@ Performance analysis ✓
 
 The Stage 2 outputs should now be treated as fixed inputs for Stage 3.
 
+# Stage 3 — Evidence Retrieval
 
+## 1. Retrieval Architecture
+
+The goal of Stage 3 is to retrieve the most relevant evidence chunks for a given query, identifying the source document and page number.
+
+The system uses a **Hybrid Search Pipeline** with Reciprocal Rank Fusion (RRF), combining sparse lexical retrieval with dense semantic retrieval.
+
+The pipeline architecture is:
+1. **Query processing**: The user query is passed to both the sparse and dense retrievers.
+2. **Sparse Retrieval (BM25)**: Evaluates exact lexical overlap. Useful for highly specific keywords (e.g. document IDs, proper nouns).
+3. **Dense Retrieval (Semantic)**: Uses a multilingual sentence transformer (`intfloat/multilingual-e5-small`) via FAISS to find conceptually similar chunks.
+4. **Reciprocal Rank Fusion (RRF)**: Merges the ranked lists from both retrievers to balance lexical and semantic matches.
+5. **Reranking (Optional)**: A cross-encoder (`cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`) scores the top-K fused candidates to produce the final ranking.
+
+## 2. Design Decisions
+
+### Embedding Strategy
+I selected `intfloat/multilingual-e5-small` for the dense embedding model.
+- **Why**: It supports 100 languages (important for the multilingual nature of the openpss-mirror dataset), performs exceptionally well on retrieval benchmarks for its size, and is highly resource-efficient (only 118M parameters).
+- **Alternative considered**: `mE5-large` or `BGE-m3`. These were rejected because their size and latency contradict the requirement for a resource-efficient pipeline, while providing diminishing returns for basic chunk retrieval.
+
+### Indexing Strategy
+For sparse retrieval, `rank-bm25` (BM25Okapi) is used.
+For dense retrieval, `faiss.IndexFlatIP` (Inner Product) is used.
+- **Why**: Since `e5-small` vectors are normalized, inner product is mathematically equivalent to cosine similarity. `IndexFlatIP` on CPU is exceptionally fast for our corpus size (~192k chunks), avoiding the need to deploy complex vector databases like Milvus or Qdrant for a local benchmark.
+
+### Ranking Methodology
+Reciprocal Rank Fusion (RRF) is used to combine BM25 and Dense scores.
+- **Why**: BM25 scores and cosine similarity scores have entirely different distributions and cannot be safely added or interpolated without complex normalization. RRF simply uses the rank positions (score = 1 / (k + rank)), making it robust and tuning-free.
+
+## 3. Benchmark Results
+
+The system was evaluated against 98 valid ground-truth queries on the prebuilt indexes.
+
+| Metric | BM25 | Dense (e5-small) | Hybrid (RRF) |
+|---|---|---|---|
+| Precision@1 | 0.377 | 0.316 | 0.295 |
+| Precision@5 | 0.140 | 0.122 | 0.138 |
+| Recall@1 | 0.377 | 0.311 | 0.295 |
+| Recall@3 | 0.520 | 0.443 | 0.469 |
+| Recall@5 | 0.602 | 0.515 | 0.571 |
+| MRR@10 | 0.468 | 0.399 | 0.411 |
+| NDCG@10 | 0.515 | 0.439 | 0.469 |
+| Avg Latency | 481 ms | 67 ms | 490 ms |
+
+### Interpretation
+An interesting outcome is that **BM25 outperformed both Dense and Hybrid search** on this specific evaluation set (Recall@5 of 0.602 vs 0.515).
+This suggests that the ground-truth queries in this benchmark rely heavily on exact keyword matching (e.g., specific terms, dates, or identifiers). Semantic expansion via dense retrieval introduced noise (false positives) that slightly depressed the RRF fused score.
+
+However, the Hybrid architecture is retained in the final pipeline because real-world user queries often suffer from vocabulary mismatch, where dense retrieval provides an essential fallback.
+
+## 4. Error Analysis
+- **False Positives in Dense**: The dense model often retrieves documents that are topically similar (e.g., another passport from the same country) but factually incorrect for the specific query.
+- **False Negatives in BM25**: Fails when the query uses synonyms or is phrased as a conceptual question rather than containing the exact terms used in the OCR text.
+- **OCR Noise**: Garbled text resulting from poor scan quality heavily penalizes BM25. Dense embeddings are slightly more robust to minor typos but fail when tokens are completely destroyed.
+
+## 5. Resource Requirements
+
+- **Model size**: 118M parameters (Dense) + 33M parameters (Cross-encoder) = ~600MB disk space.
+- **Index size**: ~850MB for the 192k chunk corpus (FAISS + BM25 + Metadata).
+- **Latency**: Dense search is extremely fast (67ms). The BM25 implementation in Python is the bottleneck (481ms) because it operates over 192k chunks without an inverted index backend (like Elasticsearch).
+
+---
+
+# Technical Questionnaire
+
+### 1. Problem Understanding
+**How did you break down the problem? Briefly explain your overall approach and why you structured the solution that way.**
+I broke the problem down into a linear, reproducible pipeline matching the natural lifecycle of a document: 
+1) **Boundary Detection (Stage 1)**: Convert a flat stream of pages into logical documents.
+2) **Structuring (Stage 2)**: Extract layout heuristics (headings, tables) and chunk the text conservatively to preserve OCR provenance.
+3) **Retrieval (Stage 3)**: Use a hybrid semantic engine to find relevant chunks.
+I structured it this way to ensure separation of concerns—a failure in OCR formatting doesn't break boundary detection, and changes to the retrieval model don't require rebuilding the documents.
+
+### 2. Design Decisions
+**What were the three most important technical decisions you made, and why did you choose them over the alternatives you considered?**
+1. **Using XLM-RoBERTa for Boundary Detection**: I chose a task-specific fine-tuned model over a large Vision-Language Model (VLM). The VLM (tested with ResNet features in my report) added huge latency for only a 0.0024 F1 improvement. XLM-R is fast, multilingual, and deterministic.
+2. **Conservative Structural Chunking**: Instead of forcing complex semantic chunking with an LLM, I used simple heuristic rules (numbered headings, capitalization) combined with hard character limits (800 max / 150 overlap). This ensures no OCR text is accidentally destroyed or hallucinated.
+3. **Reciprocal Rank Fusion (RRF)**: I chose RRF to merge sparse and dense retrieval because it is hyperparameter-free. Trying to normalize and interpolate raw cosine similarities with BM25 scores is brittle and breaks across different document distributions.
+
+### 3. Technology Selection
+**What models, frameworks, libraries, or algorithms did you use? Explain why you selected them and what alternatives you evaluated.**
+- **Boundary**: `FacebookAI/xlm-roberta-base`. Selected for its 100-language support (crucial for OpenPSS) and sub-100ms latency. Alternative: Generative LLM (rejected due to speed/cost).
+- **Dense Embedding**: `intfloat/multilingual-e5-small`. Selected for high benchmark performance relative to its tiny size (118M params). Alternative: `BGE-m3` (rejected due to massive size).
+- **Vector Search**: `faiss` (CPU). Selected for in-memory speed. Alternative: Milvus/Chroma (rejected to avoid requiring heavy database dependencies for evaluators).
+- **Sparse**: `rank-bm25`. Selected for pure Python simplicity. Alternative: Elasticsearch (rejected for heavy dependencies).
+
+### 4. Evaluation Methodology
+**How did you evaluate your solution? Why did you choose those metrics, and what do they tell you about your system?**
+- **Boundary**: Precision, Recall, and F1. F1 is critical here because predicting a boundary on every page yields perfect recall but ruins document structure (as seen in my baseline experiment).
+- **Retrieval**: Recall@K and MRR@10. In a pipeline intended to feed a downstream LLM (e.g. RAG), Recall@5 is the most important metric because the LLM can filter out the noise as long as the true evidence is present in the top 5 chunks.
+
+### 5. Failure Analysis
+**What are the biggest limitations or failure cases of your solution? Include examples and explain why they occur.**
+- **Visual Structure Loss**: The pipeline relies on text layout heuristics (e.g. `|` characters for tables). Complex nested tables or borderless tables will be chunked as flat text. 
+- **Sparse Speed Bottleneck**: The `rank-bm25` library computes scores linearly across all documents. For a 192k chunk corpus, this takes ~480ms. In production, this must be replaced with an inverted index like Elasticsearch.
+- **Multilingual Tokenization**: Very short pages with messy OCR sometimes confuse XLM-R's tokenizer, causing it to misclassify boundaries on sparse pages like cover letters.
+
+### 6. Resource & Performance Analysis
+**Describe the computational resources required by your solution. If you needed to significantly reduce resource usage while maintaining acceptable performance, what would you change?**
+- **Resources**: The entire pipeline fits in <2GB of RAM (or VRAM) and <5GB of disk space. The heaviest component is the 1.06GB XLM-R model.
+- **To reduce further**: I would apply Knowledge Distillation to the XLM-R model to compress it into a 4-layer MiniLM equivalent, which would drop boundary inference latency from ~90ms to ~15ms and disk size to <200MB, at a slight cost to F1.
+
+### 7. Trade-offs
+**What trade-offs did you consciously make during development (for example, accuracy vs. speed or simplicity vs. complexity)? Why were these trade-offs appropriate?**
+I traded **Visual Modality for Speed**. My early experiments showed that adding a ResNet-50 visual encoder only improved boundary F1 by 0.0024, but massively increased architectural complexity, GPU memory, and latency. I chose to drop the visual branch entirely to keep the system fast and deployable on CPU.
+
+### 8. Future Improvements
+**If you had two additional weeks to work on this project, what would you improve first, and why?**
+I would replace the heuristic Stage 2 structuring with a fine-tuned LayoutLMv3 or DocLayNet model. Right now, table and list detection relies on text characters. A dedicated layout model would allow me to perfectly isolate tables, serialize them into Markdown grids, and prevent tabular data from being arbitrarily split halfway through a row by the 800-character chunk limit.
+
+### 9. AI Usage Declaration
+**Describe how AI-assisted tools were used during this challenge. Which parts of the solution represent your own engineering decisions and experimentation?**
+I used Antigravity AI as a pair-programming assistant. The core engineering decisions—such as the experimental methodology for Boundary Detection, the choice to avoid VLM bloat, the decision to use RRF, and the selection of models—are my own. I utilized the AI to accelerate the writing of boilerplate code, the packaging of the Docker environment, generating the `pipeline.py` orchestrator, and automating the push of my trained models and indexes to the Hugging Face Hub.

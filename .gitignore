@@ -8,15 +8,45 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Stage outputs (large, reproducible from source)
 /outputs
 /stage_02/outputs
+stage_03/indexes/
 
-# Stage 01 generated caches
-stage_01/multimodal_cache/
-
-# Stage 01 trained model checkpoints
+# Stage 1 model weights (distributed via Hugging Face Hub)
+# Repo: SimonPathula/docpacket-boundary-classifier
 stage_01/xlmr_boundary_model/
 stage_01/xlmr_boundary_model_v1/
+stage_01/xlmr_boundary_model_combined/
 
-# Stage 03 generated indexes
-stage_03/indexes/
+# Hugging Face local cache
+.cache/
+
+# Jupyter notebook checkpoints
+.ipynb_checkpoints/
+
+# Misc
+*.DS_Store
+
+# Caches and execution outputs
+stage_01/multimodal_cache/
+
+# Testing and linting
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# IDEs
+.vscode/
+.idea/
+
+# Logs
+*.log
