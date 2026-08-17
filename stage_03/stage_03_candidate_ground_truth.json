@@ -1,0 +1,107 @@
+{
+  "status": "candidate_only",
+  "purpose": "Stage 3 retrieval evaluation candidate set",
+  "note": "These are source-grounded candidates. They are not final ground-truth labels until manually reviewed.",
+  "candidates": [
+    {
+      "query_id": "long_001",
+      "config": "long",
+      "query": "Is it considered safe to vaccinate children during the COVID-19 pandemic?",
+      "relevant_chunks": [
+        "stream_0_doc_0013_chunk_0001"
+      ],
+      "source_excerpt": "Q&A for health care workers on vaccination during the COVID-19 pandemic ... Is it safe to vaccinate children during the COVID-19 pandemic? Yes. Potential contact with an infectious disease is not a contraindication for routine immunization.",
+      "status": "candidate"
+    },
+    {
+      "query_id": "long_002",
+      "config": "long",
+      "query": "Should routine childhood vaccination continue during the COVID-19 pandemic?",
+      "relevant_chunks": [
+        "stream_0_doc_0013_chunk_0009"
+      ],
+      "source_excerpt": "It is important to keep up with routine vaccinations as much as possible even during the COVID-19 pandemic ... immunization is an essential part of protecting public health.",
+      "status": "candidate"
+    },
+    {
+      "query_id": "long_003",
+      "config": "long",
+      "query": "What minimum sensitivity and specificity thresholds were used for individual patient diagnostics with rapid immuno-assays?",
+      "relevant_chunks": [
+        "stream_0_doc_0063_chunk_0054"
+      ],
+      "source_excerpt": "individual patient diagnostics: specificity >98%; sensitivity >95% for both IgG and IgM",
+      "status": "candidate"
+    },
+    {
+      "query_id": "long_004",
+      "config": "long",
+      "query": "What are the positive Ct values for the N gene and RdRP gene in the SMARTCHEK result criteria?",
+      "relevant_chunks": [
+        "stream_0_doc_0121_chunk_0016"
+      ],
+      "source_excerpt": "N gene of SARS-CoV-2 =37.00 FAM ... RdRP gene of SARS-CoV-2 = 40.00 FAM",
+      "status": "candidate"
+    },
+    {
+      "query_id": "long_005",
+      "config": "long",
+      "query": "What happens if there is widespread sustained transmission with increasing pressure on the healthcare system?",
+      "relevant_chunks": [
+        "stream_55_doc_0373_chunk_0016"
+      ],
+      "source_excerpt": "This would require a shift from containment to mitigation, requiring substantial risk communication effort ... social distancing measures ... and/or recommendations for teleworking.",
+      "status": "candidate"
+    },
+    {
+      "query_id": "short_001",
+      "config": "short",
+      "query": "What does SWIFT stand for and what is it used for?",
+      "relevant_chunks": [
+        "Beslissing-op-Wob-verzoek-gedogen-bij-Brzo-bedrijven.html__concatenated_doc_0018_chunk_0014"
+      ],
+      "source_excerpt": "SWIFT staat voor Structured What IF Technique. Dit is een analysemethode waarbij een multidisciplinaire groep experts het ontwerp van een procesinstallatie beoordeelt aan de hand van een aantal vragen die beginnen met “What if…”.",
+      "status": "candidate"
+    },
+    {
+      "query_id": "short_002",
+      "config": "short",
+      "query": "Which three locations were proposed for naming a public space after Johan Cruijff?",
+      "relevant_chunks": [
+        "889330__concatenated_doc_0004_chunk_0002"
+      ],
+      "source_excerpt": "over de 3 voorgestelde namen (Stadionplein, Middenweg en Betondorp)",
+      "status": "candidate"
+    },
+    {
+      "query_id": "short_003",
+      "config": "short",
+      "query": "How is the participation contribution for Gemeente Amsterdam in the KLM Corporate Biofuel Programme paid?",
+      "relevant_chunks": [
+        "965570__concatenated_doc_0001_chunk_0003"
+      ],
+      "source_excerpt": "Gemeente Amsterdam shall pay to KLM a yearly ... Participation Contribution. The Participation Contribution shall be invoiced by KLM ... The payment shall be made within 30 days after the signed contract has been received.",
+      "status": "candidate"
+    },
+    {
+      "query_id": "short_004",
+      "config": "short",
+      "query": "What topics are listed in the Handreiking Veilige Moskee?",
+      "relevant_chunks": [
+        "868212__concatenated_doc_0001_chunk_0001"
+      ],
+      "source_excerpt": "Inhoudsopgave Inleiding Aard en omvang van incidenten rond moskeeën Betrokkenen",
+      "status": "candidate"
+    },
+    {
+      "query_id": "short_005",
+      "config": "short",
+      "query": "How is 'Zwarte identiteit' conceptualized in the study?",
+      "relevant_chunks": [
+        "993832_files.zip__concatenated_doc_0006_chunk_0034"
+      ],
+      "source_excerpt": "Zwarte identiteit wordt in dit onderzoek niet benaderd als een vastomlijnd, essentialistisch gegeven, maar als een identiteit die contextueel en in relatie tot anderen betekenissen krijgt en waarover verschillende opvattingen bestaan.",
+      "status": "candidate"
+    }
+  ]
+}

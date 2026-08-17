@@ -1,0 +1,306 @@
+{
+  "name": "Stage 3 Working Ground Truth",
+  "version": "1.1",
+  "count": 20,
+  "status": "provisional_working_ground_truth",
+  "note": "Config is always long or short. Type is a separate query category. Relevance is defined by document_id and overlapping page ranges. Empty relevant_chunks means the source page was verified but an exact Stage 2 chunk_id was not independently established from the available source view.",
+  "queries": [
+    {
+      "query_id": "long_001",
+      "config": "long",
+      "type": "procedural",
+      "query": "How should the sample be prepared before running the test?",
+      "relevant_chunks": [
+        "stream_55_doc_0802_chunk_0043",
+        "stream_55_doc_0802_chunk_0042"
+      ],
+      "relevant_locations": [
+        {
+          "document_id": "stream_55_doc_0802",
+          "page_start": 3441,
+          "page_end": 3441
+        }
+      ]
+    },
+    {
+      "query_id": "long_002",
+      "config": "long",
+      "type": "procedural",
+      "query": "What steps are given for processing the samples before nucleic acid extraction?",
+      "relevant_chunks": [
+        "stream_1_doc_0196_chunk_0004"
+      ],
+      "relevant_locations": [
+        {
+          "document_id": "stream_1_doc_0196",
+          "page_start": 705,
+          "page_end": 705
+        }
+      ]
+    },
+    {
+      "query_id": "long_003",
+      "config": "long",
+      "type": "factual",
+      "query": "What are the positive Ct values for the SARS-CoV-2 N gene and RdRP gene?",
+      "relevant_chunks": [
+        "stream_55_doc_0802_chunk_0048"
+      ],
+      "relevant_locations": [
+        {
+          "document_id": "stream_55_doc_0802",
+          "page_start": 3442,
+          "page_end": 3442
+        }
+      ]
+    },
+    {
+      "query_id": "long_004",
+      "config": "long",
+      "type": "factual",
+      "query": "Under what conditions should a SARS-CoV-2 test be repeated?",
+      "relevant_chunks": [
+        "stream_55_doc_0802_chunk_0048"
+      ],
+      "relevant_locations": [
+        {
+          "document_id": "stream_55_doc_0802",
+          "page_start": 3442,
+          "page_end": 3442
+        }
+      ]
+    },
+    {
+      "query_id": "long_005",
+      "config": "long",
+      "type": "factual",
+      "query": "What sensitivity and specificity were reported for the serum sample results?",
+      "relevant_chunks": [
+        "stream_55_doc_0802_chunk_0046"
+      ],
+      "relevant_locations": [
+        {
+          "document_id": "stream_55_doc_0802",
+          "page_start": 3442,
+          "page_end": 3442
+        }
+      ]
+    },
+    {
+      "query_id": "long_006",
+      "config": "long",
+      "type": "procedural",
+      "query": "What are the steps for preparing the premix and reaction tubes?",
+      "relevant_chunks": [],
+      "relevant_locations": [
+        {
+          "document_id": "stream_55_doc_0802",
+          "page_start": 3440,
+          "page_end": 3440
+        }
+      ]
+    },
+    {
+      "query_id": "long_007",
+      "config": "long",
+      "type": "technical",
+      "query": "Which channels are used to detect the SARS-CoV-2 targets and internal control?",
+      "relevant_chunks": [],
+      "relevant_locations": [
+        {
+          "document_id": "stream_55_doc_0802",
+          "page_start": 3442,
+          "page_end": 3442
+        }
+      ]
+    },
+    {
+      "query_id": "long_008",
+      "config": "long",
+      "type": "factual",
+      "query": "What happens if there is widespread sustained transmission and increasing pressure on the healthcare system?",
+      "relevant_chunks": [
+        "stream_55_doc_0373_chunk_0016"
+      ],
+      "relevant_locations": [
+        {
+          "document_id": "stream_55_doc_0373",
+          "page_start": 1498,
+          "page_end": 1499
+        }
+      ]
+    },
+    {
+      "query_id": "long_009",
+      "config": "long",
+      "type": "factual",
+      "query": "What activities are proposed for serosurveillance and immune-response research?",
+      "relevant_chunks": [
+        "stream_66_doc_0128_chunk_0016"
+      ],
+      "relevant_locations": [
+        {
+          "document_id": "stream_66_doc_0128",
+          "page_start": 492,
+          "page_end": 493
+        }
+      ]
+    },
+    {
+      "query_id": "long_010",
+      "config": "long",
+      "type": "technical",
+      "query": "What manuscript requirements are given for abstracts and tables?",
+      "relevant_chunks": [
+        "stream_1_doc_0588_chunk_0004"
+      ],
+      "relevant_locations": [
+        {
+          "document_id": "stream_1_doc_0588",
+          "page_start": 1668,
+          "page_end": 1668
+        }
+      ]
+    },
+    {
+      "query_id": "short_001",
+      "config": "short",
+      "type": "factual",
+      "query": "What is the purpose of the 27 May 2020 meeting about risk equalization?",
+      "relevant_chunks": [],
+      "relevant_locations": [
+        {
+          "document_id": "stream_0_doc_0119",
+          "page_start": 488,
+          "page_end": 488
+        }
+      ]
+    },
+    {
+      "query_id": "short_002",
+      "config": "short",
+      "type": "factual",
+      "query": "When was the internal preparatory meeting for the risk equalization meeting?",
+      "relevant_chunks": [],
+      "relevant_locations": [
+        {
+          "document_id": "stream_0_doc_0119",
+          "page_start": 488,
+          "page_end": 488
+        }
+      ]
+    },
+    {
+      "query_id": "short_003",
+      "config": "short",
+      "type": "factual",
+      "query": "Which risk-equalization characteristics were agreed for introduction in 2021?",
+      "relevant_chunks": [],
+      "relevant_locations": [
+        {
+          "document_id": "stream_0_doc_0119",
+          "page_start": 489,
+          "page_end": 489
+        }
+      ]
+    },
+    {
+      "query_id": "short_004",
+      "config": "short",
+      "type": "factual",
+      "query": "Why was there expected to be more discussion about ex-post risk equalization in 2020?",
+      "relevant_chunks": [],
+      "relevant_locations": [
+        {
+          "document_id": "stream_0_doc_0119",
+          "page_start": 489,
+          "page_end": 489
+        }
+      ]
+    },
+    {
+      "query_id": "short_005",
+      "config": "short",
+      "type": "factual",
+      "query": "What change was proposed for the high-cost compensation for extremely expensive GGZ patients?",
+      "relevant_chunks": [],
+      "relevant_locations": [
+        {
+          "document_id": "stream_0_doc_0119",
+          "page_start": 489,
+          "page_end": 490
+        }
+      ]
+    },
+    {
+      "query_id": "short_006",
+      "config": "short",
+      "type": "factual",
+      "query": "What was the subject of the Amsterdam staff document dated 9 April 2018?",
+      "relevant_chunks": [],
+      "relevant_locations": [
+        {
+          "document_id": "889330__concatenated_doc_0037",
+          "page_start": 123,
+          "page_end": 123
+        }
+      ]
+    },
+    {
+      "query_id": "short_007",
+      "config": "short",
+      "type": "factual",
+      "query": "What reasons did residents give for objecting to changing Stadionplein to Johan Cruijffplein?",
+      "relevant_chunks": [],
+      "relevant_locations": [
+        {
+          "document_id": "889330__concatenated_doc_0037",
+          "page_start": 124,
+          "page_end": 124
+        }
+      ]
+    },
+    {
+      "query_id": "short_008",
+      "config": "short",
+      "type": "factual",
+      "query": "When was the unveiling of Johan Cruijffplein scheduled?",
+      "relevant_chunks": [],
+      "relevant_locations": [
+        {
+          "document_id": "889330__concatenated_doc_0037",
+          "page_start": 124,
+          "page_end": 124
+        }
+      ]
+    },
+    {
+      "query_id": "short_009",
+      "config": "short",
+      "type": "procedural",
+      "query": "What communication approach was proposed for residents who objected to the name change?",
+      "relevant_chunks": [],
+      "relevant_locations": [
+        {
+          "document_id": "889330__concatenated_doc_0037",
+          "page_start": 124,
+          "page_end": 125
+        }
+      ]
+    },
+    {
+      "query_id": "short_010",
+      "config": "short",
+      "type": "procedural",
+      "query": "What alternative communication method was suggested for the Stadionplein decision?",
+      "relevant_chunks": [],
+      "relevant_locations": [
+        {
+          "document_id": "889330__concatenated_doc_0037",
+          "page_start": 124,
+          "page_end": 125
+        }
+      ]
+    }
+  ]
+}

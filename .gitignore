@@ -1,0 +1,22 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+/outputs
+/stage_02/outputs
+
+# Stage 01 generated caches
+stage_01/multimodal_cache/
+
+# Stage 01 trained model checkpoints
+stage_01/xlmr_boundary_model/
+stage_01/xlmr_boundary_model_v1/
+
+# Stage 03 generated indexes
+stage_03/indexes/
